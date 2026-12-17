@@ -1,0 +1,15 @@
+{
+  "model": "bria-rmbg",
+  "threads": 2,
+  "sample": "cable",
+  "init_s": 13.963145300000178,
+  "predict_s": 115.02588169999945,
+  "cpu_percent": 7.987332819549293,
+  "working_and_peak_MiB": [
+    20.5,
+    2460.9
+  ],
+  "providers": [
+    "CPUExecutionProvider"
+  ]
+}

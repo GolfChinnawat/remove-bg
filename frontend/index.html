@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Remove BG Studio · ลบพื้นหลังรูปภาพ</title>
+<link rel="stylesheet" href="style.css?v=quality1">
+<script type="module" src="script.js?v=quality1"></script>
+</head>
+<body class="welcome">
+<header><div class="bar">
+  <h1><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#2858e9"/><path d="M9 16 20 10 31 16 20 22Z" fill="white"/><path d="m9 21 11 6 11-6M9 26l11 6 11-6" stroke="white" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg>Remove BG <small>Studio</small></h1>
+  <span class="local">ประมวลผลในเครื่อง</span>
+  <label class="quality">รูปใหม่<select id="defaultQuality" aria-label="คุณภาพสำหรับรูปใหม่">
+    <option value="fast">Fast</option><option value="balanced" selected>Balanced</option>
+    <option value="high">High Quality</option>
+  </select></label>
+  <button id="reset">เริ่มใหม่</button>
+  <button class="primary" data-upload>＋ เพิ่มรูป</button>
+  <input type="file" hidden id="files" accept="image/png,image/jpeg" multiple>
+</div></header>
+<main>
+<div id="notice" role="alert" hidden></div>
+<div class="layout">
+<section class="panel workspace">
+  <div class="row"><h2 id="title">พื้นที่ทำงาน</h2><small id="resolution"></small>
+    <label class="switch"><input type="checkbox" id="compare" checked disabled> เปรียบเทียบ</label>
+  </div>
+  <div id="drop">
+    <div id="empty">
+      <svg viewBox="0 0 220 144" width="210" aria-hidden="true">
+       <defs><pattern id="checks" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="white"/><path fill="#e0e6f1" d="M0 0h8v8H0zM8 8h8v8H8z"/></pattern>
+       <clipPath id="frame"><rect x="29" y="15" width="162" height="112" rx="14"/></clipPath></defs>
+       <rect x="29" y="15" width="162" height="112" rx="14" fill="#dde6ff" transform="rotate(-9 110 71)"/>
+       <g clip-path="url(#frame)"><rect width="220" height="144" fill="url(#checks)"/><rect width="110" height="144" fill="#a5ccff"/><circle cx="65" cy="46" r="15" fill="#ffe097"/>
+       <path d="M18 122 77 63 139 123V145H18" fill="#749af5"/><path d="M45 130 132 44Q136 40 141 46L212 132Z" fill="#355adc"/><path d="M110 66 132 44Q136 40 141 46L161 70 139 61 127 72Z" fill="#ecf4ff"/></g>
+       <path stroke="#fff" stroke-width="3" d="M110 7v129"/><circle fill="white" cx="110" cy="74" r="15"/><path stroke="#2858e9" stroke-width="2" fill="none" d="m106 70-4 4 4 4m8-8 4 4-4 4"/>
+      </svg>
+      <h2>ลบพื้นหลังรูปภาพ</h2>
+      <p>ทำพื้นหลังโปร่งใส เปลี่ยนสี หรือใส่ภาพใหม่</p>
+      <div class="picker">
+        <button class="primary" data-upload><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>เลือกรูปภาพ</button>
+        <span>หรือลากรูปมาวางที่นี่</span>
+        <small>JPG, PNG · สูงสุด 20 รูป · 20 MiB ต่อรูป</small>
+      </div>
+      <small class="privacy">ประมวลผลในเครื่องของคุณโดยไม่ส่งรูปออกไป</small>
+    </div>
+    <div id="stage" class="checks" hidden>
+      <canvas id="after"></canvas><img id="before" alt="ภาพต้นฉบับ">
+      <div id="split" hidden>
+        <span>Before</span><span>After</span><i></i>
+        <input id="slider" type="range" min="0" max="100" value="50" aria-label="สัดส่วนภาพต้นฉบับ">
+      </div>
+    </div>
+    <div id="status" role="status" hidden></div>
+  </div>
+  <div id="tools" hidden>
+    <label>คุณภาพ<select id="qualityMode" aria-label="คุณภาพรูปนี้"></select></label>
+    <button id="rerun">ประมวลผลใหม่</button>
+    <button id="maskOpen" class="primary">แก้ไข Mask</button>
+    <label id="flatOption" hidden><input type="checkbox" id="flat"> ล้างช่องว่างบนพื้นสีเรียบ</label>
+    <small id="modeInfo"></small>
+  </div>
+</section>
+<aside class="panel">
+ <div class="row"><h2>แก้ไขพื้นหลัง</h2><button class="link" id="restore" disabled>คืนค่า</button></div>
+ <small id="editHint">เลือกสีหรือพื้นหลังใหม่ได้เมื่อลบพื้นหลังเสร็จ</small>
+ <fieldset id="editor" disabled>
+  <div id="modes">
+   <button data-mode="transparent" aria-pressed="true"><b class="checks"></b>โปร่งใส</button>
+   <button data-mode="solid"><b></b>สีพื้น</button>
+   <button data-mode="gradient"><b></b>ไล่ระดับสี</button>
+   <button data-mode="photo"><b></b>รูปภาพ</button>
+  </div>
+  <div id="solid" hidden>
+    <div id="colors" class="line"></div>
+    <label class="line">สี <input type="color" id="color"><input id="hex" maxlength="7" aria-label="รหัสสี HEX"></label>
+  </div>
+  <div id="gradient" hidden>
+    <div class="line" id="presets"></div>
+    <label>รูปแบบ <select id="kind"><option value="linear">Linear</option><option value="radial">Radial</option></select></label>
+    <div class="line">เริ่ม <input id="from" type="color" aria-label="สีเริ่มต้น"> จบ <input id="to" type="color" aria-label="สีสิ้นสุด"></div>
+    <label id="angleRow">มุม <input type="range" id="angle" min="0" max="360"><output id="degrees"></output></label>
+  </div>
+  <div id="photo" hidden>
+    <label>เลือกพื้นหลัง<input type="file" id="background" accept="image/jpeg,image/png"></label>
+    <label>ขนาด <select id="fit"><option value="cover">Cover</option><option value="contain">Contain</option></select></label>
+    <label>แนวนอน <input type="range" id="x"></label><label>แนวตั้ง <input type="range" id="y"></label>
+    <small>พื้นที่ว่างและส่วนโปร่งใสจะเป็นสีขาว</small>
+  </div>
+  <button id="apply">ใช้พื้นหลังนี้กับทุกรูปที่เสร็จแล้ว</button>
+  <h2>ส่งออก</h2>
+  <label>ประเภทไฟล์<select id="format"><option>PNG</option><option>JPEG</option></select></label>
+  <label id="qualityRow" hidden>คุณภาพ<input type="range" min="1" id="quality"><output id="percent"></output></label>
+  <button class="primary" id="download">↓ ดาวน์โหลดรูปนี้</button>
+ </fieldset>
+</aside>
+</div>
+<section class="panel queue">
+ <div class="row"><h2>คิวรูปภาพ</h2><small id="count" aria-live="polite"></small><button id="pause" disabled>พักคิว</button><button id="all" disabled>ดาวน์โหลดทั้งหมด</button><button id="zip" disabled>↓ ZIP</button></div>
+ <progress id="progress" max="1" value="0" aria-label="ความคืบหน้าคิว"></progress>
+ <p id="capacity" role="status" hidden>คิวพักชั่วคราวเพราะผลลัพธ์รวมถึง 256 MiB กรุณาดาวน์โหลดและนำรูปที่เสร็จแล้วบางส่วนออก แล้วกดทำต่อ</p>
+ <div id="gallery"></div>
+ <p id="hint">รูปที่เพิ่มจะแสดงที่นี่ ระบบจะลบพื้นหลังทีละรูป</p>
+ <p id="exportState" role="status"></p>
+</section>
+</main>
+<dialog id="maskDialog" aria-labelledby="maskTitle">
+ <div class="row"><h2 id="maskTitle">แก้ไข Mask</h2><button id="maskClose">ยกเลิก</button></div>
+ <div class="brushBar">
+  <button data-brush="erase" aria-pressed="true">ลบ</button>
+  <button data-brush="restore" aria-pressed="false">คืนภาพ</button>
+  <button data-brush="pan" aria-pressed="false">เลื่อนภาพ</button>
+  <label>ขนาด <input type="range" id="brushSize" min="1" max="500" value="40"><output id="sizeText"></output></label>
+  <label>ความแข็ง <input type="range" id="hardness" min="0" max="100" value="80"><output id="hardText"></output></label>
+ </div>
+ <div id="maskViewport" tabindex="0">
+   <div id="maskSurface"><canvas id="maskCanvas" class="checks" aria-label="วาดเพื่อลบหรือคืนส่วนของรูปภาพ"></canvas></div>
+ </div>
+ <div class="brushBar">
+  <button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
+  <button id="zoomOut" aria-label="ย่อ">−</button><button id="fitMask">พอดีจอ</button>
+  <button id="zoomIn" aria-label="ขยาย">＋</button>
+  <button id="maskReset">คืนค่า AI</button>
+  <button class="primary" id="maskApply">ใช้การแก้ไข</button>
+ </div>
+ <small id="maskInfo" role="status"></small>
+</dialog>
+</body></html>

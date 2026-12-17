@@ -1,0 +1,15 @@
+{
+  "model": "bria-rmbg",
+  "threads": 2,
+  "sample": "vertical",
+  "init_s": 11.310599700002058,
+  "predict_s": 126.13656769999943,
+  "cpu_percent": 4.954946938832892,
+  "working_and_peak_MiB": [
+    9.0,
+    3689.5
+  ],
+  "providers": [
+    "CPUExecutionProvider"
+  ]
+}

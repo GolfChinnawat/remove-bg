@@ -1,0 +1,9 @@
+fastapi==0.141.1
+starlette==1.6.0
+uvicorn==0.52.4
+python-multipart==0.0.32
+rembg[cpu]==2.0.81
+onnxruntime==1.29.0
+Pillow==12.3.0
+numpy==2.5.2
+opencv-contrib-python==4.11.0.86

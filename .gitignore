@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+venv/
+env/
+.venv/
+
+# โฟลเดอร์ดาวน์โหลดโมเดลของ rembg (มักจะเก็บไว้ใน ~/.u2net แต่กันเหนียวไว้)
+.u2net/
+.rembg/
+*.onnx
+.env.*
+!.env.example
+.pytest_cache/
+tests/output/
+node_modules/
+*.log
